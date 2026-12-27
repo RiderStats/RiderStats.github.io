@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Invitación a un grupo · RiderStats</title>
+  <meta name="description" content="Te han invitado a un grupo en RiderStats. Abre la app para unirte.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RiderStats">
+  <meta property="og:title" content="Te han invitado a un grupo en RiderStats">
+  <meta property="og:description" content="Abre RiderStats para ver la invitación y unirte al grupo.">
+  <meta property="og:image" content="https://riderstatsapp.com/icon.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.png">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #f4fff7;
+      background: radial-gradient(900px 520px at 50% -10%, rgba(46, 204, 113, .28), transparent 60%),
+        linear-gradient(160deg, #07130d, #0b1f14 55%, #111827); }
+    main { width: min(440px, 100%); text-align: center; padding: 34px 26px; border-radius: 28px;
+      background: rgba(8, 24, 16, .88); border: 1px solid rgba(74, 222, 128, .35);
+      box-shadow: 0 24px 70px rgba(0,0,0,.45); }
+    img.logo { width: 104px; height: 104px; object-fit: contain; border-radius: 24px; }
+    h1 { margin: 20px 0 10px; font-size: clamp(28px, 7vw, 38px); line-height: 1.08; }
+    p { margin: 0 auto 26px; color: #c9e7d2; font-size: 17px; line-height: 1.5; }
+    a.button { display: block; padding: 16px 20px; border-radius: 16px; text-decoration: none;
+      font-weight: 800; font-size: 17px; }
+    a.open { color: #04150a; background: linear-gradient(135deg, #4ade80, #22c55e); }
+    a.open[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+    a.play { margin-top: 12px; color: #fff; background: #111827; border: 1px solid rgba(255,255,255,.28); }
+    .play-mark { color: #34d399; margin-right: 8px; }
+    small { display: block; margin-top: 20px; color: #93b8a0; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="logo" src="/icon.png" alt="RiderStats">
+    <h1 id="title">Te han invitado a un grupo</h1>
+    <p id="subtitle">Abre RiderStats para ver la invitación y unirte. Si aún no tienes la app, descárgala gratis en Google Play.</p>
+    <a class="button open" id="openApp" href="#">Abrir RiderStats</a>
+    <a class="button play" href="https://play.google.com/store/apps/details?id=com.systems18.riderstats">
+      <span class="play-mark" aria-hidden="true">▶</span><span id="playText">Descargar en Google Play</span>
+    </a>
+    <small id="note">La invitación caduca a las 24 horas. Por privacidad, esta página no muestra el nombre ni los miembros del grupo.</small>
+  </main>
+  <script>
+    (function () {
+      var texts = {
+        es: ["Te han invitado a un grupo", "Abre RiderStats para ver la invitación y unirte. Si aún no tienes la app, descárgala gratis en Google Play.", "Abrir RiderStats", "Descargar en Google Play", "La invitación caduca a las 24 horas. Por privacidad, esta página no muestra el nombre ni los miembros del grupo.", "Este enlace no lleva una invitación válida. Pide uno nuevo en el grupo."],
+        en: ["You've been invited to a group", "Open RiderStats to see the invitation and join. If you don't have the app yet, download it free on Google Play.", "Open RiderStats", "Get it on Google Play", "The invitation expires after 24 hours. For privacy, this page does not show the group name or members.", "This link does not carry a valid invitation. Ask for a new one in the group."]
+      };
+      var lang = (navigator.language || "es").toLowerCase().indexOf("es") === 0 ? "es" : "en";
+      var t = texts[lang];
+      document.documentElement.lang = lang;
+      document.getElementById("title").textContent = t[0];
+      document.getElementById("subtitle").textContent = t[1];
+      document.getElementById("openApp").textContent = t[2];
+      document.getElementById("playText").textContent = t[3];
+      document.getElementById("note").textContent = t[4];
+
+      var code = new URLSearchParams(window.location.search).get("code") || "";
+      var button = document.getElementById("openApp");
+      if (!/^[A-Za-z0-9][A-Za-z0-9_-]{5,63}$/.test(code)) {
+        button.setAttribute("aria-disabled", "true");
+        document.getElementById("subtitle").textContent = t[5];
+        return;
+      }
+      var deepLink = "rider-app://group-invite?code=" + encodeURIComponent(code);
+      button.href = deepLink;
+      // Intento suave: si la app está instalada se abre; si no, la landing
+      // sigue visible con los dos botones (nunca se fuerza a Play).
+      window.setTimeout(function () { window.location.href = deepLink; }, 700);
+    })();
+  </script>
+</body>
+</html>
