@@ -3,7 +3,7 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://riderstatsapp.com/</loc>
-    <lastmod>2026-07-14</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://riderstatsapp.com/"/>
@@ -13,6 +13,7 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://riderstatsapp.com/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://riderstatsapp.com/"/>
     <xhtml:link rel="alternate" hreflang="ro" href="https://riderstatsapp.com/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riderstatsapp.com/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://riderstatsapp.com/"/>
   </url>
   <url>
@@ -24,6 +25,11 @@
   <url>
     <loc>https://riderstatsapp.com/terms.html</loc>
     <lastmod>2026-11-06</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://riderstatsapp.com/delete-data</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
