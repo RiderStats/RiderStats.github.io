@@ -31,6 +31,12 @@
     a.open { color: #04150a; background: linear-gradient(135deg, #4ade80, #22c55e); }
     a.open[aria-disabled="true"] { opacity: .45; pointer-events: none; }
     a.play { margin-top: 12px; color: #fff; background: #111827; border: 1px solid rgba(255,255,255,.28); }
+    button.copy { display: block; width: 100%; margin-top: 12px; padding: 14px 20px; border-radius: 16px;
+      font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; color: #c9e7d2;
+      background: transparent; border: 1px dashed rgba(74, 222, 128, .55); }
+    button.copy[disabled] { opacity: .45; cursor: default; }
+    .code { display: block; margin-top: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px; letter-spacing: .04em; color: #93b8a0; word-break: break-all; }
     .play-mark { color: #34d399; margin-right: 8px; }
     small { display: block; margin-top: 20px; color: #93b8a0; line-height: 1.45; }
   </style>
@@ -41,16 +47,18 @@
     <h1 id="title">Te han invitado a un grupo</h1>
     <p id="subtitle">Abre RiderStats para ver la invitación y unirte. Si aún no tienes la app, descárgala gratis en Google Play.</p>
     <a class="button open" id="openApp" href="#">Abrir RiderStats</a>
-    <a class="button play" href="https://play.google.com/store/apps/details?id=com.systems18.riderstats">
+    <a class="button play" id="playLink" href="https://play.google.com/store/apps/details?id=com.systems18.riderstats">
       <span class="play-mark" aria-hidden="true">▶</span><span id="playText">Descargar en Google Play</span>
     </a>
-    <small id="note">La invitación caduca a las 24 horas. Por privacidad, esta página no muestra el nombre ni los miembros del grupo.</small>
+    <button class="copy" id="copyCode" type="button">Copiar código de invitación</button>
+    <span class="code" id="codeText" aria-label="Código de invitación"></span>
+    <small id="note">Por privacidad, esta página no muestra el nombre ni los miembros del grupo. Si instalas la app desde aquí, tu invitación quedará guardada para cuando entres.</small>
   </main>
   <script>
     (function () {
       var texts = {
-        es: ["Te han invitado a un grupo", "Abre RiderStats para ver la invitación y unirte. Si aún no tienes la app, descárgala gratis en Google Play.", "Abrir RiderStats", "Descargar en Google Play", "La invitación caduca a las 24 horas. Por privacidad, esta página no muestra el nombre ni los miembros del grupo.", "Este enlace no lleva una invitación válida. Pide uno nuevo en el grupo."],
-        en: ["You've been invited to a group", "Open RiderStats to see the invitation and join. If you don't have the app yet, download it free on Google Play.", "Open RiderStats", "Get it on Google Play", "The invitation expires after 24 hours. For privacy, this page does not show the group name or members.", "This link does not carry a valid invitation. Ask for a new one in the group."]
+        es: ["Te han invitado a un grupo", "Abre RiderStats para ver la invitación y unirte. Si aún no tienes la app, descárgala gratis en Google Play.", "Abrir RiderStats", "Descargar en Google Play", "Por privacidad, esta página no muestra el nombre ni los miembros del grupo. Si instalas la app desde aquí, tu invitación quedará guardada para cuando entres.", "Este enlace no lleva una invitación válida. Pide uno nuevo en el grupo.", "Copiar código de invitación", "¡Código copiado!", "No se pudo copiar. Mantén pulsado el código para copiarlo a mano."],
+        en: ["You've been invited to a group", "Open RiderStats to see the invitation and join. If you don't have the app yet, download it free on Google Play.", "Open RiderStats", "Get it on Google Play", "For privacy, this page does not show the group name or members. If you install the app from here, your invitation will be saved for when you log in.", "This link does not carry a valid invitation. Ask for a new one in the group.", "Copy invitation code", "Code copied!", "Couldn't copy. Long-press the code to copy it manually."]
       };
       var lang = (navigator.language || "es").toLowerCase().indexOf("es") === 0 ? "es" : "en";
       var t = texts[lang];
@@ -60,14 +68,40 @@
       document.getElementById("openApp").textContent = t[2];
       document.getElementById("playText").textContent = t[3];
       document.getElementById("note").textContent = t[4];
+      var copyButton = document.getElementById("copyCode");
+      copyButton.textContent = t[6];
 
       var code = new URLSearchParams(window.location.search).get("code") || "";
       var button = document.getElementById("openApp");
       if (!/^[A-Za-z0-9][A-Za-z0-9_-]{5,63}$/.test(code)) {
         button.setAttribute("aria-disabled", "true");
+        copyButton.disabled = true;
         document.getElementById("subtitle").textContent = t[5];
         return;
       }
+      document.getElementById("codeText").textContent = code;
+      // El código viaja en el Install Referrer de Play: al instalar y abrir
+      // la app por primera vez, la invitación queda guardada hasta entrar.
+      document.getElementById("playLink").href =
+        "https://play.google.com/store/apps/details?id=com.systems18.riderstats&referrer=" +
+        encodeURIComponent("group_invite=" + code);
+      copyButton.addEventListener("click", function () {
+        function done() { copyButton.textContent = t[7]; }
+        function fail() { copyButton.textContent = t[8]; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(done, fail);
+        } else {
+          var area = document.createElement("textarea");
+          area.value = code;
+          area.setAttribute("readonly", "");
+          area.style.position = "absolute";
+          area.style.left = "-9999px";
+          document.body.appendChild(area);
+          area.select();
+          try { document.execCommand("copy") ? done() : fail(); } catch (e) { fail(); }
+          document.body.removeChild(area);
+        }
+      });
       var deepLink = "rider-app://group-invite?code=" + encodeURIComponent(code);
       button.href = deepLink;
       // Intento suave: si la app está instalada se abre; si no, la landing
